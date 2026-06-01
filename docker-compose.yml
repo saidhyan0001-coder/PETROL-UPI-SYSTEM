@@ -1,0 +1,31 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: fuelpay
+      POSTGRES_PASSWORD: fuelpay
+      POSTGRES_DB: fuelpay
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
+  backend:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - '3000:3000'
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://fuelpay:fuelpay@db:5432/fuelpay
+      FIREBASE_SERVICE_ACCOUNT_JSON: ""
+      WEBHOOK_SECRET: fuelgo-secret
+      DISPENSER_SECRET: fuelgo-dispenser-key
+    volumes:
+      - .:/app
+
+volumes:
+  db-data:

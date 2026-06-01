@@ -1,0 +1,13 @@
+```mermaid
+flowchart TD
+  A[User opens FuelPay app] --> B[Scans QR on dispenser]
+  B --> C[App parses stationId|pump|fuelType]
+  C --> D[Fetch live price from station backend]
+  D --> E[User selects quantity or amount]
+  E --> F[Initiate UPI payment]
+  F --> G[NPCI / UPI gateway processes payment]
+  G --> H[Webhook -> Backend confirms payment]
+  H --> I[Station receives confirmation -> unlock pump]
+  I --> J[User refuels + digital receipt generated]
+  J --> K[Transaction syncs to station dashboard & user app]
+```

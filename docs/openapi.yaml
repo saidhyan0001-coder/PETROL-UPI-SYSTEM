@@ -1,0 +1,254 @@
+openapi: 3.0.3
+info:
+  title: FuelGo API
+  version: 1.0.0
+  description: FuelGo backend API for automated fueling payments, IoT dispensers, and corporate fleets.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: System health check
+      responses:
+        '200':
+          description: Healthy
+  /stations:
+    get:
+      summary: List fuel stations
+      responses:
+        '200':
+          description: Station list
+    post:
+      summary: Create or update a station
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                address:
+                  type: string
+                meta:
+                  type: object
+              required:
+                - id
+                - name
+      responses:
+        '200':
+          description: Station created
+  /qr/parse:
+    post:
+      summary: Parse dispenser QR
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                qr:
+                  type: string
+              required:
+                - qr
+      responses:
+        '200':
+          description: Parsed dispenser data
+  /stations/{id}/price/{fuel}:
+    get:
+      summary: Get price for fuel at station
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+        - in: path
+          name: fuel
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Price retrieved
+  /payments/initiate:
+    post:
+      summary: Initiate a fuel payment
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stationId:
+                  type: string
+                dispenserId:
+                  type: string
+                vehicleId:
+                  type: integer
+                fuelType:
+                  type: string
+                amount:
+                  type: number
+                quantity:
+                  type: number
+                paymentMethod:
+                  type: string
+              required:
+                - stationId
+                - fuelType
+      responses:
+        '200':
+          description: Payment created
+  /payments/webhook:
+    post:
+      summary: Payment status webhook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentId:
+                  type: string
+                status:
+                  type: string
+                txnRef:
+                  type: string
+              required:
+                - paymentId
+      responses:
+        '200':
+          description: Webhook accepted
+  /iot/unlock:
+    post:
+      summary: Trigger dispenser unlock over WebSocket-safe route
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dispenserId:
+                  type: string
+                stationId:
+                  type: string
+                pumpNumber:
+                  type: integer
+              required:
+                - pumpNumber
+      responses:
+        '200':
+          description: Unlock signal queued
+  /vehicles:
+    get:
+      summary: List user vehicles
+      security:
+        - bearerAuth: []
+    post:
+      summary: Register a vehicle
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registrationNumber:
+                  type: string
+                model:
+                  type: string
+                vehicleType:
+                  type: string
+              required:
+                - registrationNumber
+                - model
+                - vehicleType
+  /my/transactions:
+    get:
+      summary: User transaction history
+      security:
+        - bearerAuth: []
+  /mandates:
+    get:
+      summary: List user mandates
+      security:
+        - bearerAuth: []
+    post:
+      summary: Create UPI Autopay mandate
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approvedAmount:
+                  type: number
+                expiry:
+                  type: string
+              required:
+                - approvedAmount
+                - expiry
+  /iot/register:
+    post:
+      summary: Register dispenser device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deviceId:
+                  type: string
+                stationId:
+                  type: string
+                pumpNumber:
+                  type: integer
+                fuelType:
+                  type: string
+                secret:
+                  type: string
+              required:
+                - deviceId
+                - stationId
+                - pumpNumber
+                - fuelType
+                - secret
+  /iot/events:
+    post:
+      summary: Submit dispenser event
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deviceId:
+                  type: string
+                eventType:
+                  type: string
+                payload:
+                  type: object
+                secret:
+                  type: string
+              required:
+                - deviceId
+                - eventType
+                - secret
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
